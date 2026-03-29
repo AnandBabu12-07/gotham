@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GOTHAM PROTOCOL — Daily Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Scanline overlay -->
+<div class="scanlines"></div>
+<!-- Grid bg -->
+<div class="grid-bg"></div>
+
+<!-- ── TOP BAR ── -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="bat-logo">
+      <svg viewBox="0 0 60 30" width="60" height="30"><path d="M30 2 C20 2 10 8 5 15 C10 12 16 14 20 18 C22 16 26 14 30 14 C34 14 38 16 40 18 C44 14 50 12 55 15 C50 8 40 2 30 2Z" fill="#FFD700"/><path d="M5 15 C3 20 5 26 10 26 C14 26 17 22 20 18Z" fill="#FFD700"/><path d="M55 15 C57 20 55 26 50 26 C46 26 43 22 40 18Z" fill="#FFD700"/></svg>
+    </div>
+    <div>
+      <div class="brand">GOTHAM PROTOCOL</div>
+      <div class="brand-sub">// DAILY MISSION TRACKER //</div>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <div class="date-display" id="date-display"></div>
+    <div class="time-display" id="time-display"></div>
+  </div>
+  <div class="topbar-right">
+    <div class="status-pill online">● SYSTEM ONLINE</div>
+    <div class="quote-ticker" id="quote-ticker"></div>
+  </div>
+</header>
+
+<!-- ── MAIN GRID ── -->
+<main class="main-grid">
+
+  <!-- LEFT COLUMN -->
+  <section class="col-left">
+
+    <!-- TODAY'S STAR COUNTER -->
+    <div class="panel star-panel">
+      <div class="panel-header">
+        <span class="panel-title">TODAY'S SCORE</span>
+        <span class="panel-tag">LIVE</span>
+      </div>
+      <div class="star-ring-wrap">
+        <svg class="star-ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" class="ring-bg"/>
+          <circle cx="60" cy="60" r="52" class="ring-fill" id="ring-fill" stroke-dasharray="0 327"/>
+        </svg>
+        <div class="star-center">
+          <div class="star-earned" id="star-earned">0</div>
+          <div class="star-label">STARS</div>
+          <div class="star-possible" id="star-possible">/ 0 possible</div>
+        </div>
+      </div>
+      <div class="day-verdict" id="day-verdict">— AWAITING MISSION DATA —</div>
+      <div class="star-bars">
+        <div class="sbar"><span>Completed</span><span id="sb-done">0</span></div>
+        <div class="sbar"><span>Remaining</span><span id="sb-rem">0</span></div>
+        <div class="sbar"><span>Total tasks</span><span id="sb-total">0</span></div>
+      </div>
+    </div>
+
+    <!-- QUICK ADD -->
+    <div class="panel add-panel">
+      <div class="panel-header">
+        <span class="panel-title">ADD MISSION</span>
+        <span class="panel-tag">INPUT</span>
+      </div>
+      <input class="inp" type="text" id="task-title" placeholder="Enter mission objective..."/>
+      <div class="priority-row">
+        <span class="pri-label">PRIORITY STARS:</span>
+        <div class="pri-btns" id="pri-btns">
+          <button class="pri-btn active" data-v="1">★ 1</button>
+          <button class="pri-btn" data-v="2">★★ 2</button>
+          <button class="pri-btn" data-v="3">★★★ 3</button>
+          <button class="pri-btn" data-v="4">★★★★ 4</button>
+          <button class="pri-btn" data-v="5">★★★★★ 5</button>
+        </div>
+      </div>
+      <div class="pri-hint" id="pri-hint">Standard mission — 1 star on completion</div>
+      <button class="btn-add" id="btn-add">[ + DEPLOY MISSION ]</button>
+    </div>
+
+    <!-- MONTHLY STATS -->
+    <div class="panel stats-panel">
+      <div class="panel-header">
+        <span class="panel-title">MONTHLY INTEL</span>
+        <span class="panel-tag" id="month-label"></span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-block perfect"><div class="stat-n" id="s-perfect">0</div><div class="stat-l">PERFECT<br>100%</div></div>
+        <div class="stat-block great"><div class="stat-n" id="s-great">0</div><div class="stat-l">GREAT<br>80-99%</div></div>
+        <div class="stat-block good"><div class="stat-n" id="s-good">0</div><div class="stat-l">GOOD<br>60-79%</div></div>
+        <div class="stat-block avg"><div class="stat-n" id="s-avg">0</div><div class="stat-l">AVERAGE<br>40-59%</div></div>
+        <div class="stat-block below"><div class="stat-n" id="s-below">0</div><div class="stat-l">BELOW<br>&lt;40%</div></div>
+        <div class="stat-block streak"><div class="stat-n" id="s-streak">0</div><div class="stat-l">BEST<br>STREAK</div></div>
+      </div>
+      <div class="stat-totals">
+        <div class="stot"><span>Total stars this month</span><span class="stot-v gold" id="s-total-stars">0</span></div>
+        <div class="stot"><span>Active days</span><span class="stot-v" id="s-active">0</span></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- CENTER COLUMN -->
+  <section class="col-center">
+
+    <!-- DATE NAV + TASK LIST -->
+    <div class="panel tasks-panel">
+      <div class="panel-header">
+        <span class="panel-title">MISSION BOARD</span>
+        <div class="date-nav">
+          <button class="nav-arr" id="prev-day">◀</button>
+          <span class="nav-date" id="nav-date-lbl"></span>
+          <button class="nav-arr" id="next-day">▶</button>
+        </div>
+      </div>
+      <div class="task-list" id="task-list">
+        <div class="empty-tasks" id="empty-tasks">
+          <div class="bat-silhouette">🦇</div>
+          <div>NO MISSIONS DEPLOYED</div>
+          <div class="empty-sub">The city awaits your plan, detective.</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- RIGHT COLUMN -->
+  <section class="col-right">
+
+    <!-- 30-DAY GRAPH -->
+    <div class="panel graph-panel">
+      <div class="panel-header">
+        <span class="panel-title">30-DAY PERFORMANCE</span>
+        <span class="panel-tag">ANALYTICS</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="perf-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="panel cal-panel">
+      <div class="panel-header">
+        <span class="panel-title">CALENDAR</span>
+        <div class="cal-nav">
+          <button class="nav-arr" id="cal-prev">◀</button>
+          <span class="nav-date" id="cal-month-lbl"></span>
+          <button class="nav-arr" id="cal-next">▶</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend">
+        <span class="leg perfect">■ Perfect</span>
+        <span class="leg great">■ Great</span>
+        <span class="leg good">■ Good</span>
+        <span class="leg avg">■ Average</span>
+        <span class="leg none">■ No data</span>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ── ADD TASK MODAL ── -->
+<div class="modal-overlay" id="modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="panel-title">MISSION BRIEFING</span>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
